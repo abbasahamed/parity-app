@@ -1,20 +1,56 @@
+<div align="center">
+
+<img src="docs/screenshots/icon.png" width="112" alt="Parity icon">
+
 # Parity
 
-Your Android phone on your Mac, like Phone Link on Windows. Messages, calls, photos, notifications, clipboard, files, alarms and Find My Phone, over your own Wi-Fi. No cloud, no account.
+**Your Android phone on your Mac.** Messages, calls, photos, notifications, clipboard, files, alarms and Find My Phone, over your own Wi-Fi. No cloud, no account.
 
-- **Mac app**: Swift + SwiftUI, macOS 26+.
-- **Android app**: Kotlin + Jetpack Compose, any Android 10+ phone (API 29+). Developed and tested on a Samsung Galaxy S23; other brands are expected to work but are untested. Brand-specific battery steps are built in. It only connects the phone to the Mac; all the features live on the Mac.
-- **Link**: WebSocket on your local network, end-to-end encrypted (AES-256-GCM) with a key made at pairing. See [PROTOCOL.md](PROTOCOL.md) and [SECURITY.md](SECURITY.md).
+[![Release](https://img.shields.io/github/v/release/abbasahamed/parity-app?color=9DCDF0&labelColor=14293A)](../../releases/latest)
+[![License: MIT](https://img.shields.io/badge/license-MIT-9DCDF0?labelColor=14293A)](LICENSE)
+![macOS 26+](https://img.shields.io/badge/macOS-26%2B-9DCDF0?labelColor=14293A)
+![Android 10+](https://img.shields.io/badge/Android-10%2B-9DCDF0?labelColor=14293A)
+
+[**Download for Mac (DMG)**](../../releases/latest) &nbsp;·&nbsp; [**Download for Android (APK)**](../../releases/latest)
+
+<img src="docs/screenshots/light-messages.png" width="820" alt="Parity on Mac: Messages">
+
+</div>
+
+## Features
+
+| | |
+|---|---|
+| **Messages** | Read and send SMS and MMS from the Mac. Reply to RCS chats through notifications. |
+| **Calls** | See incoming calls, answer, decline or dial from the Mac. Audio stays on the phone. |
+| **Photos** | Browse albums, view photos and video, drag images to Finder. |
+| **Notifications** | Mirrored both ways. Dismiss on one device, it clears on the other. Click one to open it on the phone. |
+| **Clipboard, files** | Copy on one, paste on the other. Fast file transfer in both directions. |
+| **Alarms, Find My Phone** | See the next alarm, set alarms and timers, ring or locate the phone. |
+| **Private by design** | Pairing by QR code, AES-256-GCM on every message, local network only. See [SECURITY.md](SECURITY.md). |
 
 ## Screenshots
 
 Demo data only.
 
-| | |
-|---|---|
-| ![Home](docs/screenshots/light-home.png) | ![Messages](docs/screenshots/light-messages.png) |
-| ![Calls](docs/screenshots/light-calls.png) | ![Photos](docs/screenshots/light-photos.png) |
-| ![Phone](docs/screenshots/light-phone.png) | ![Dark mode](docs/screenshots/dark-messages.png) |
+<table>
+<tr>
+<td><img src="docs/screenshots/light-home.png" alt="Home"></td>
+<td><img src="docs/screenshots/light-calls.png" alt="Calls"></td>
+</tr>
+<tr>
+<td><img src="docs/screenshots/light-photos.png" alt="Photos"></td>
+<td><img src="docs/screenshots/dark-messages.png" alt="Dark mode"></td>
+</tr>
+</table>
+
+### Android
+
+<p>
+<img src="docs/screenshots/android-pair.png" width="240" alt="Pairing">
+<img src="docs/screenshots/android-settings.png" width="240" alt="Permissions">
+<img src="docs/screenshots/android-pair-dark.png" width="240" alt="Dark mode">
+</p>
 
 ## Install
 
@@ -67,7 +103,3 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Security reports: [SECURITY.md](SECURITY
 ## License
 
 MIT. See [LICENSE](LICENSE).
-
-## Download
-
-Get the DMG (Mac) and APK (Android) from the [Releases](../../releases) page. Check them against `SHA256SUMS`.
