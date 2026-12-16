@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Parity: your Android phone on your Mac</title>
+  <meta name="claude:search" content="A product landing page for Parity, an open-source app that connects an Android phone to a Mac over local Wi-Fi. It has a hero with the app icon and download buttons, feature cards, app screenshots, setup steps, privacy notes and install instructions. Soft sky blue and navy theme with light and dark modes, like an app website or GitHub Pages site.">
+  <meta name="description" content="Messages, calls, photos, notifications, clipboard, files, alarms and Find My Phone, over your own Wi-Fi. No cloud, no account. Free and open source.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#EEF3F8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121417" media="(prefers-color-scheme: dark)">
+  <meta property="og:title" content="Parity: your Android phone on your Mac">
+  <meta property="og:description" content="Messages, calls, photos, notifications, clipboard and files over your own Wi-Fi. No cloud, no account.">
+  <meta property="og:image" content="https://abbasahamed.github.io/parity-app/screenshots/light-messages.png">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="assets/style.css">
+  <script>
+    (function () {
+      var r = document.documentElement;
+      try { var t = localStorage.getItem("parity-theme"); if (t === "light" || t === "dark") r.dataset.theme = t; } catch (e) {}
+      // Scroll animations only when the browser can run them and the reader hasn't asked for less motion.
+      if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        r.classList.add("motion");
+        setTimeout(function () { if (!r.classList.contains("motion-ready")) r.classList.remove("motion"); }, 2500);
+      }
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <div class="progress" aria-hidden="true"><span></span></div>
+
+  <header class="nav">
+    <div class="wrap nav-in">
+      <a class="brand" href="#top" aria-label="Parity home">
+        <img class="icon-light" src="assets/icon-light.png" alt="" width="32" height="32">
+        <img class="icon-dark" src="assets/icon-dark.png" alt="" width="32" height="32">
+        <span>Parity</span>
+      </a>
+      <nav class="nav-links" aria-label="Sections">
+        <a href="#features">Features</a>
+        <a href="#how">How it works</a>
+        <a href="#privacy">Privacy</a>
+        <a href="#install">Install</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="round" id="theme" type="button" aria-label="Switch light or dark mode">
+          <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+          <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>
+        </button>
+        <a class="pill ghost small" href="https://github.com/abbasahamed/parity-app">
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="gh"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.4 1.1 2.9.8.1-.7.4-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9v2.8c0 .3.2.6.7.5A10 10 0 0 0 12 2z"/></svg>
+          <span>GitHub</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Hero -->
+    <section class="hero" id="top">
+      <div class="orb orb-a" aria-hidden="true"></div>
+      <div class="orb orb-b" aria-hidden="true"></div>
+      <div class="wrap hero-in">
+        <div class="hero-icon raised">
+          <img class="icon-light" src="assets/icon-light.png" alt="Parity app icon" width="112" height="112">
+          <img class="icon-dark" src="assets/icon-dark.png" alt="Parity app icon" width="112" height="112">
+        </div>
+        <p class="eyebrow well">Free and open source · MIT licence</p>
+        <h1>Your Android phone<br>on your Mac.</h1>
+        <p class="lede">Messages, calls, photos, notifications, clipboard, files, alarms and Find&nbsp;My&nbsp;Phone, over your own Wi&#8209;Fi. No cloud, no account.</p>
+        <div class="cta">
+          <a class="pill ink" href="https://github.com/abbasahamed/parity-app/releases/latest">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+            Download for Mac
+          </a>
+          <a class="pill ghost" href="https://github.com/abbasahamed/parity-app/releases/latest">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+            Download for Android
+          </a>
+        </div>
+        <p class="meta">macOS 26 or later · Android 10 or later · <a href="https://github.com/abbasahamed/parity-app">View the source</a></p>
+
+        <div class="showcase">
+          <figure class="mac-shot raised">
+            <picture>
+              <source srcset="screenshots/dark-messages.png" media="(prefers-color-scheme: dark)" data-dark>
+              <img src="screenshots/light-messages.png" data-light="screenshots/light-messages.png" data-darksrc="screenshots/dark-messages.png" alt="Parity on a Mac, showing the Messages page with a group conversation" width="1600" height="1058">
+            </picture>
+          </figure>
+          <figure class="phone-shot raised">
+            <picture>
+              <source srcset="screenshots/android-pair-dark.png" media="(prefers-color-scheme: dark)" data-dark>
+              <img src="screenshots/android-pair.png" data-light="screenshots/android-pair.png" data-darksrc="screenshots/android-pair-dark.png" alt="Parity on Android, showing the Pair with your Mac screen" width="540" height="1200">
+            </picture>
+          </figure>
+        </div>
+        <p class="caption">Demo data only.</p>
+      </div>
+    </section>
+
+    <!-- Trust strip -->
+    <section class="strip" aria-label="At a glance">
+      <div class="wrap strip-in">
+        <div class="chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M2 9a14.5 14.5 0 0 1 20 0"/><circle cx="12" cy="19.5" r="1"/></svg>Local network only</div>
+        <div class="chip"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>AES-256-GCM on every message</div>
+        <div class="chip"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3M21 14v7h-4M14 18v3"/></svg>Pairing by QR code</div>
+        <div class="chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>No account, no server</div>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section class="section" id="features">
+      <div class="wrap">
+        <div class="head">
+          <p class="kicker">Features</p>
+          <h2>Everything on your phone, a glance away.</h2>
+          <p class="sub">Parity mirrors the parts of your phone you reach for most, so you can stay on the Mac.</p>
+        </div>
+        <div class="grid features">
+          <article class="card raised">
+            <div class="ficon well"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20l1.2-4.8A8.5 8.5 0 1 1 21 11.5z"/></svg></div>
+            <h3>Messages</h3>
+            <p>Read and send SMS and MMS from the Mac. Reply to RCS chats through notifications.</p>
+          </article>
+          <article class="card raised">
+            <div class="ficon well"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h3.5l1.7 4.3-2.2 1.4a11 11 0 0 0 6.3 6.3l1.4-2.2L20 15.5V19a1.5 1.5 0 0 1-1.6 1.5A16.5 16.5 0 0 1 3.5 5.6 1.5 1.5 0 0 1 5 4z"/></svg></div>
+            <h3>Calls</h3>
+            <p>See incoming calls, answer, decline or dial from the Mac. Audio stays on the phone.</p>
+          </article>
+          <article class="card raised">
+            <div class="ficon well"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-9 9"/></svg></div>
+            <h3>Photos</h3>
+            <p>Browse albums, view photos and video, and drag images straight to Finder.</p>
+          </article>
+          <article class="card raised">
+            <div class="ficon well"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 6-2.5 8-2.5 8h17S18 15 18 9z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg></div>
+            <h3>Notifications</h3>
+            <p>Mirrored both ways. Dismiss on one device and it clears on the other. Click one to open it on the phone.</p>
+          </article>
+          <article class="card raised">
+            <div class="ficon well"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="4" width="12" height="16" rx="2.5"/><path d="M5 7.5V18a3 3 0 0 0 3 3h7"/><path d="M10.5 9h5M10.5 12.5h5"/></svg></div>
+            <h3>Clipboard and files</h3>
+            <p>Copy on one, paste on the other. Fast file transfer in both directions.</p>
+          </article>
+          <article class="card raised">
+            <div class="ficon well"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.5 2M4 4.5 6.5 2.5M20 4.5l-2.5-2"/></svg></div>
+            <h3>Alarms and Find My Phone</h3>
+            <p>See the next alarm, set alarms and timers, and ring or locate the phone.</p>
+          </article>
+          <article class="card raised">
+            <div class="ficon well"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2.5 4.5 14H12l-1 7.5L19.5 10H12z"/></svg></div>
+            <h3>Automations</h3>
+            <p>When something happens on the phone, do something on the Mac: mute it when a call comes in, copy a verification code, run a Shortcut. Rules run only on your Mac.</p>
+          </article>
+          <article class="card raised">
+            <div class="ficon well"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 10h.01M9.5 10h.01M13 10h.01M16.5 10h.01M7.5 14h9"/></svg></div>
+            <h3>Made for the keyboard</h3>
+            <p>Press <kbd>⌘K</kbd> to jump to any page, run an action or open a conversation. <kbd>⌘/</kbd> lists every shortcut.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tour -->
+    <section class="section tour" id="tour">
+      <div class="wrap">
+        <div class="head">
+          <p class="kicker">A closer look</p>
+          <h2>Soft, calm and native on macOS.</h2>
+          <p class="sub">Designed separately for light and dark, so both feel at home on your desktop.</p>
+        </div>
+        <div class="tabs well" role="tablist" aria-label="Screens">
+          <button role="tab" aria-selected="true" aria-controls="shot-home" id="tab-home" class="tab">Home</button>
+          <button role="tab" aria-selected="false" aria-controls="shot-calls" id="tab-calls" class="tab">Calls</button>
+          <button role="tab" aria-selected="false" aria-controls="shot-photos" id="tab-photos" class="tab">Photos</button>
+          <button role="tab" aria-selected="false" aria-controls="shot-phone" id="tab-phone" class="tab">Phone</button>
+        </div>
+        <div class="tour-frame raised">
+          <figure id="shot-home" role="tabpanel" aria-labelledby="tab-home">
+            <picture>
+              <source srcset="screenshots/dark-home.png" media="(prefers-color-scheme: dark)" data-dark>
+              <img src="screenshots/light-home.png" data-light="screenshots/light-home.png" data-darksrc="screenshots/dark-home.png" alt="Home page: the connected phone's battery, network and free space, with unread messages, missed calls and notifications" width="1600" height="1058" loading="lazy">
+            </picture>
+          </figure>
+          <figure id="shot-calls" role="tabpanel" aria-labelledby="tab-calls" hidden>
+            <img src="screenshots/light-calls.png" alt="Calls page with recent calls" width="1600" height="1058" loading="lazy">
+          </figure>
+          <figure id="shot-photos" role="tabpanel" aria-labelledby="tab-photos" hidden>
+            <img src="screenshots/light-photos.png" alt="Photos page with albums and a photo grid" width="1600" height="1059" loading="lazy">
+          </figure>
+          <figure id="shot-phone" role="tabpanel" aria-labelledby="tab-phone" hidden>
+            <img src="screenshots/light-phone.png" alt="Phone page with the phone's status and controls" width="1600" height="1057" loading="lazy">
+          </figure>
+        </div>
+        <div class="android-row">
+          <div class="android-copy">
+            <p class="kicker">On the phone</p>
+            <h3>A small companion app that stays out of the way.</h3>
+            <p>Pair once with the QR code on your Mac, then choose exactly what the Mac may see. Nothing is on until you allow it.</p>
+          </div>
+          <div class="android-shots">
+            <img class="raised" src="screenshots/android-pair.png" alt="Android pairing screen" width="540" height="1200" loading="lazy">
+            <img class="raised" src="screenshots/android-settings.png" alt="Android permissions screen" width="540" height="1200" loading="lazy">
+            <img class="raised" src="screenshots/android-pair-dark.png" alt="Android pairing screen in dark mode" width="540" height="1200" loading="lazy">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How it works -->
+    <section class="section" id="how">
+      <div class="wrap">
+        <div class="head">
+          <p class="kicker">How it works</p>
+          <h2>Three steps, then it just connects.</h2>
+        </div>
+        <ol class="steps">
+          <li class="card raised">
+            <span class="num">1</span>
+            <h3>Install both apps</h3>
+            <p>Parity for Mac from the DMG, and Parity for Android from the APK. Both are on the Releases page.</p>
+          </li>
+          <li class="card raised">
+            <span class="num">2</span>
+            <h3>Scan the code</h3>
+            <p>On the phone, tap <strong>Scan QR code</strong> and scan the code on your Mac, or type its 6&#8209;digit code. Both must be on the same Wi&#8209;Fi or the phone's hotspot.</p>
+          </li>
+          <li class="card raised">
+            <span class="num">3</span>
+            <h3>Allow what you want</h3>
+            <p>On the phone, open Settings, then Access for Mac features, and turn on only the parts you want to use.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Privacy -->
+    <section class="section" id="privacy">
+      <div class="wrap privacy">
+        <div class="privacy-copy">
+          <p class="kicker">Private by design</p>
+          <h2>Everything stays between your two devices.</h2>
+          <p class="sub">The apps send nothing to any server. The Mac keeps a local cache of messages and photo thumbnails, readable only by you, and received files go to <code>~/Downloads/Parity</code>.</p>
+          <a class="pill ghost small" href="https://github.com/abbasahamed/parity-app/blob/main/SECURITY.md">Read the security notes</a>
+        </div>
+        <ul class="facts card raised">
+          <li><strong>Pairing.</strong> A one-time QR secret or 6-digit code, mixed into an ECDH P-256 exchange, so someone watching the Wi&#8209;Fi can't brute-force it offline.</li>
+          <li><strong>Every message encrypted.</strong> AES-256-GCM with a fresh session key on every reconnect. Forged, replayed or reordered frames close the connection.</li>
+          <li><strong>Local network only.</strong> Pairing refuses any address that isn't on your private LAN.</li>
+          <li><strong>Secrets at rest.</strong> On Android the pairing secret is wrapped by an Android Keystore key, and backups are off.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Install -->
+    <section class="section" id="install">
+      <div class="wrap">
+        <div class="head">
+          <p class="kicker">Install</p>
+          <h2>Up and running in a few minutes.</h2>
+        </div>
+
+        <div class="reqs">
+          <div class="req card raised"><span class="req-k">Mac</span><span class="req-v">macOS 26 or later</span></div>
+          <div class="req card raised"><span class="req-k">Phone</span><span class="req-v">Android 10 or later</span></div>
+          <div class="req card raised"><span class="req-k">Network</span><span class="req-v">Same Wi&#8209;Fi, or the phone's hotspot</span></div>
+        </div>
+
+        <div class="install-grid">
+          <div class="card raised install">
+            <h3><img class="icon-light" src="assets/icon-light.png" alt="" width="28" height="28"><img class="icon-dark" src="assets/icon-dark.png" alt="" width="28" height="28">On your Mac</h3>
+            <ol>
+              <li>Download <code>Parity-&lt;version&gt;.dmg</code> from the <a href="https://github.com/abbasahamed/parity-app/releases/latest">latest release</a> and check it against <code>SHA256SUMS</code>.</li>
+              <li>Open the DMG and drag Parity to Applications.</li>
+              <li>The first time only: right-click Parity, choose <strong>Open</strong>, then <strong>Open</strong> again.</li>
+            </ol>
+            <div class="note well">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+              <p>Parity isn't notarized yet, because that needs a paid Apple Developer ID. That's why macOS asks you to right-click and choose Open the first time. You can also build it yourself.</p>
+            </div>
+          </div>
+          <div class="card raised install">
+            <h3><svg class="droid" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>On your phone</h3>
+            <ol>
+              <li>The easiest way: turn on USB debugging, plug the phone into the Mac, and click <strong>Install over USB</strong> in Parity for Mac.</li>
+              <li>Or download <code>Parity-&lt;version&gt;.apk</code> from the release and open it. Android asks you to allow installs from your browser or Files app.</li>
+              <li>Open Parity, tap <strong>Scan QR code</strong> and scan the code on your Mac.</li>
+            </ol>
+            <div class="note well">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+              <p>If Android says "App blocked to protect your device", that's Google Play Protect, which blocks sideloaded apps that read SMS or notifications. Installing over USB, or <code>adb install</code>, avoids it. <a href="https://github.com/abbasahamed/parity-app#about-install-warnings">More options</a></p>
+            </div>
+          </div>
+        </div>
+
+        <details class="build card raised">
+          <summary>
+            <span>Build it yourself</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+          </summary>
+          <div class="build-in">
+            <p>Mac, with Xcode Command Line Tools and the macOS 26 SDK:</p>
+            <div class="code well"><button class="copy" type="button" aria-label="Copy Mac build commands">Copy</button><pre><code>cd mac &amp;&amp; ./build.sh          # makes mac/Parity.app (ad-hoc signed)
+../scripts/make-dmg.sh        # makes dist/Parity-&lt;version&gt;.dmg</code></pre></div>
+            <p>Android, with JDK 17 or later and the Android SDK:</p>
+            <div class="code well"><button class="copy" type="button" aria-label="Copy Android build commands">Copy</button><pre><code>cd android
+./gradlew assembleDebug       # debug APK for development</code></pre></div>
+            <p>For a signed release build, see <a href="https://github.com/abbasahamed/parity-app#build">Build</a> in the README.</p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- Final CTA -->
+    <section class="section final">
+      <div class="wrap">
+        <div class="final-card raised">
+          <div class="orb orb-c" aria-hidden="true"></div>
+          <img class="icon-light" src="assets/icon-light.png" alt="" width="72" height="72">
+          <img class="icon-dark" src="assets/icon-dark.png" alt="" width="72" height="72">
+          <h2>Bring your phone to your Mac.</h2>
+          <p class="sub">Free, open source, and yours to read line by line.</p>
+          <div class="cta">
+            <a class="pill ink" href="https://github.com/abbasahamed/parity-app/releases/latest">Download Parity</a>
+            <a class="pill ghost" href="https://github.com/abbasahamed/parity-app">Star on GitHub</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap foot-in">
+      <p>Parity is released under the <a href="https://github.com/abbasahamed/parity-app/blob/main/LICENSE">MIT licence</a>.</p>
+      <nav aria-label="Project links">
+        <a href="https://github.com/abbasahamed/parity-app">Source</a>
+        <a href="https://github.com/abbasahamed/parity-app/releases">Releases</a>
+        <a href="https://github.com/abbasahamed/parity-app/blob/main/PROTOCOL.md">Protocol</a>
+        <a href="https://github.com/abbasahamed/parity-app/blob/main/SECURITY.md">Security</a>
+        <a href="https://github.com/abbasahamed/parity-app/blob/main/CONTRIBUTING.md">Contributing</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="assets/site.js"></script>
+</body>
+</html>
