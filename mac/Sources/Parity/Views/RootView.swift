@@ -249,6 +249,7 @@ struct PairingView: View {
                 Text(formatted).font(.system(size: 34, weight: .semibold, design: .monospaced)).tracking(2).textSelection(.enabled)
             }
             Label("Waiting for your phone…", systemImage: "dot.radiowaves.left.and.right").foregroundStyle(Color.pbSub)
+            InstallOnPhoneCard()
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }

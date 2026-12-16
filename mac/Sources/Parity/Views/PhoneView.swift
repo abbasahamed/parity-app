@@ -16,6 +16,7 @@ struct PhoneView: View {
                     Button { model.refreshStatus() } label: { Image(systemName: "arrow.clockwise") }.buttonStyle(RoundStyle(size: 34)).accessibilityLabel("Refresh")
                 }.padding(.horizontal, -28)
 
+                if !model.connected { InstallOnPhoneCard() }
                 heroCard
                 quickActions
 

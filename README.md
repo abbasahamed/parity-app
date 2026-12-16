@@ -56,7 +56,7 @@ Demo data only.
 
 1. Download `Parity-<version>.dmg` and `Parity-<version>.apk` from the Releases page. Check them against `SHA256SUMS`.
 2. **Mac**: open the DMG, drag Parity to Applications. The app is not notarized (that needs a paid Apple Developer ID), so the first time: right-click Parity, choose Open, then Open. Or build it yourself (below).
-3. **Phone**: open the APK. Android will ask you to allow installs from your browser or Files app. That is normal for any app not from the Play Store. If Android says "App blocked", see "About install warnings" below (a one-line `adb install` avoids it).
+3. **Phone**: easiest is the Mac app's **Install over USB** button (see "About install warnings"). Or open the APK. Android will ask you to allow installs from your browser or Files app. That is normal for any app not from the Play Store. If Android says "App blocked", see "About install warnings" below (a one-line `adb install` avoids it).
 4. Open Parity on both. On the phone tap **Scan QR code** and scan the code shown on the Mac, or type the Mac's 6-digit code. Both devices must be on the same Wi-Fi (or the phone's hotspot).
 5. On the phone, open Settings → Access for Mac features and allow what you want. Nothing is on until you allow it.
 
@@ -66,9 +66,10 @@ If Android says **"App blocked to protect your device"**, that is Google Play Pr
 
 Ways to install anyway (pick one):
 
-1. **From your computer (cleanest).** Turn on Developer options and USB debugging, plug in the phone, then run `adb install Parity-1.0.0.apk`. Installs from a computer are not blocked.
-2. **Turn Play Protect scanning off for the install.** Play Store → profile picture → Play Protect → settings gear → turn off "Scan apps with Play Protect". Install the APK, then turn it back on.
-3. **Allow it when asked.** On many phones the dialog has "More details → Install anyway". If it only shows OK, use option 1 or 2.
+1. **From the Mac app (easiest).** Turn on USB debugging on the phone (Settings → About phone → tap Build number 7 times → Developer options → USB debugging), plug it in, open Parity on the Mac and click **Install over USB**. The APK and adb are inside the app. Installs from a computer are not blocked.
+2. **With adb yourself.** `adb install Parity-1.0.0.apk`.
+3. **Turn Play Protect scanning off for the install.** Play Store → profile picture → Play Protect → settings gear → turn off "Scan apps with Play Protect". Install the APK, then turn it back on.
+4. **Allow it when asked.** On many phones the dialog has "More details → Install anyway". If it only shows OK, use option 1, 2 or 3.
 
 The APK is release-signed, minified and not debuggable. Check it against `SHA256SUMS`, or build it yourself (below).
 
