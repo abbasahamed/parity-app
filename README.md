@@ -11,7 +11,7 @@
 ![macOS 26+](https://img.shields.io/badge/macOS-26%2B-9DCDF0?labelColor=14293A)
 ![Android 10+](https://img.shields.io/badge/Android-10%2B-9DCDF0?labelColor=14293A)
 
-[**Download for Mac (DMG)**](../../releases/latest) &nbsp;·&nbsp; [**Download for Android (APK)**](../../releases/latest)
+[**Website**](https://abbasahamed.github.io/parity-app/) &nbsp;·&nbsp; [**Download for Mac (DMG)**](../../releases/latest) &nbsp;·&nbsp; [**Download for Android (APK)**](../../releases/latest)
 
 <img src="docs/screenshots/light-messages.png" width="820" alt="Parity on Mac: Messages">
 
