@@ -17,3 +17,7 @@ server.js
 public/
 package-lock.json
 tests/.swift-test.log
+
+PhoneBridge.apk
+mac/PhoneBridge.app/
+*.app/
