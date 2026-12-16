@@ -56,13 +56,21 @@ Demo data only.
 
 1. Download `Parity-<version>.dmg` and `Parity-<version>.apk` from the Releases page. Check them against `SHA256SUMS`.
 2. **Mac**: open the DMG, drag Parity to Applications. The app is not notarized (that needs a paid Apple Developer ID), so the first time: right-click Parity, choose Open, then Open. Or build it yourself (below).
-3. **Phone**: open the APK. Android will ask you to allow installs from your browser or Files app. That is normal for any app not from the Play Store. If Play Protect says it has not seen the app, choose **More details → Install anyway**. See "About install warnings".
+3. **Phone**: open the APK. Android will ask you to allow installs from your browser or Files app. That is normal for any app not from the Play Store. If Android says "App blocked", see "About install warnings" below (a one-line `adb install` avoids it).
 4. Open Parity on both. On the phone tap **Scan QR code** and scan the code shown on the Mac, or type the Mac's 6-digit code. Both devices must be on the same Wi-Fi (or the phone's hotspot).
 5. On the phone, open Settings → Access for Mac features and allow what you want. Nothing is on until you allow it.
 
 ## About install warnings
 
-Parity asks for sensitive permissions (SMS, call log, contacts, notifications) because that is what a Phone Link app does. Google Play Protect treats sideloaded apps with those permissions carefully, and a brand new signing key has no reputation yet. No build setting removes this. What we do to keep warnings as small as possible: release-signed APK (v2/v3 signature), current target SDK, minified build, no debug flag, backups off, no network use outside your LAN. If your phone blocks it anyway: Settings → Security → Google Play Protect → turn off "Scan apps with Play Protect" only while installing, then turn it back on. You can also build the APK yourself and sign it with your own key.
+If Android says **"App blocked to protect your device"**, that is Google Play Protect, not a fault in Parity. Google blocks apps installed from a browser or file manager when they declare SMS or notification-access permissions, because scam apps abuse them. Parity needs those to show your messages and notifications on the Mac, and a hobby project cannot get a Play Store exception for them. No code change removes this.
+
+Ways to install anyway (pick one):
+
+1. **From your computer (cleanest).** Turn on Developer options and USB debugging, plug in the phone, then run `adb install Parity-1.0.0.apk`. Installs from a computer are not blocked.
+2. **Turn Play Protect scanning off for the install.** Play Store → profile picture → Play Protect → settings gear → turn off "Scan apps with Play Protect". Install the APK, then turn it back on.
+3. **Allow it when asked.** On many phones the dialog has "More details → Install anyway". If it only shows OK, use option 1 or 2.
+
+The APK is release-signed, minified and not debuggable. Check it against `SHA256SUMS`, or build it yourself (below).
 
 ## Build
 
