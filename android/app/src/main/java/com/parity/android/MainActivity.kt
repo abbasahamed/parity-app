@@ -376,7 +376,15 @@ private fun PairCard() {
 private fun SettingsScreen(state: Int, refresh: () -> Unit, back: () -> Unit) {
     val ctx = LocalContext.current
     val paired = Bridge.paired
-    val askPerms = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { refresh() }
+    // Re-check every permission whenever the screen comes back (after a system dialog or Settings page) and after each result.
+    var rev by remember { mutableIntStateOf(0) }
+    val askPerms = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { rev++; refresh() }
+    DisposableEffect(ctx) {
+        val lc = (ctx as? androidx.activity.ComponentActivity)?.lifecycle
+        val obs = androidx.lifecycle.LifecycleEventObserver { _, e -> if (e == androidx.lifecycle.Lifecycle.Event.ON_RESUME) rev++ }
+        lc?.addObserver(obs)
+        onDispose { lc?.removeObserver(obs) }
+    }
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Row(Modifier.padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -401,7 +409,7 @@ private fun SettingsScreen(state: Int, refresh: () -> Unit, back: () -> Unit) {
         Column(Modifier.fillMaxWidth().raised(26)) {
             val list = perms()
             list.forEachIndexed { i, p ->
-                val ok = p.granted(ctx)
+                val ok = remember(state, rev) { p.granted(ctx) }
                 Row(Modifier.fillMaxWidth().clickable(enabled = !ok) {
                     if (p.runtimeFor != null) askPerms.launch(p.runtimeFor.invoke(ctx))
                     else if (p.runtime.isNotEmpty()) askPerms.launch(p.runtime)
