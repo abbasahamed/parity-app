@@ -1,0 +1,19 @@
+.DS_Store
+# build output
+mac/.build/
+mac/Parity.app/
+android/build/
+android/app/build/
+android/.gradle/
+android/local.properties
+dist/
+# signing material: never commit
+android/keystore.properties
+*.jks
+*.keystore
+# legacy v1 prototype and node leftovers
+node_modules/
+server.js
+public/
+package-lock.json
+tests/.swift-test.log
