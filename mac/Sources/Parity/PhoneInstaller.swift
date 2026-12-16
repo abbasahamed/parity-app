@@ -32,7 +32,7 @@ final class PhoneInstaller: ObservableObject {
             if d[1] == "unauthorized" { await self.set(.failed("Unlock the phone and tap Allow on “Allow USB debugging?”, then try again.")); return }
             if d[1] != "device" { await self.set(.failed("The phone says “\(d[1])”. Reconnect the cable and try again.")); return }
             await self.set(.working("Installing Parity…"))
-            let res = Self.run(adb, ["-s", d[0], "install", "-r", apk.path])
+            let res = Self.run(adb, ["-s", d[0], "install", "--user", "0", "-r", apk.path])
             if res.out.contains("Success") {
                 _ = Self.run(adb, ["-s", d[0], "shell", "am", "start", "-n", "com.parity.android/.MainActivity"])
                 await self.set(.done)
