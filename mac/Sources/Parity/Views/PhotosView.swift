@@ -229,6 +229,11 @@ struct PhotoViewer: View {
     @State private var tracking = false
     @State private var monitor: Any?
     @State private var url: URL?
+    @State private var zoom: CGFloat = 1
+    @State private var baseZoom: CGFloat = 1
+    @State private var pan: CGSize = .zero
+    @State private var basePan: CGSize = .zero
+    @State private var area: CGSize = CGSize(width: 900, height: 600)
     @FocusState private var focused: Bool
 
     private var current: MediaItem? { items.indices.contains(index) ? items[index] : nil }
@@ -239,7 +244,7 @@ struct PhotoViewer: View {
             GeometryReader { geo in
                 ZStack {
                     ForEach(max(0, index - 1)...min(items.count - 1, index + 1), id: \.self) { i in
-                        ViewerPage(model: model, item: items[i], isCurrent: i == index)
+                        ViewerPage(model: model, item: items[i], isCurrent: i == index, zoom: i == index ? zoom : 1, pan: i == index ? pan : .zero)
                             .frame(width: geo.size.width, height: geo.size.height)
                             .offset(x: CGFloat(i - index) * geo.size.width + drag)
                     }
@@ -250,8 +255,18 @@ struct PhotoViewer: View {
                     }.padding(.horizontal, 16)
                 }
                 .clipped()
-                .onAppear { width = geo.size.width }
-                .onChange(of: geo.size.width) { _, w in width = w }
+                .contentShape(Rectangle())
+                .gesture(MagnifyGesture()
+                    .onChanged { v in setZoom(baseZoom * v.magnification) }
+                    .onEnded { _ in baseZoom = zoom; if zoom <= 1.02 { resetZoom() } })
+                .simultaneousGesture(TapGesture(count: 2).onEnded {
+                    if zoom > 1.02 { withAnimation(.easeOut(duration: 0.2)) { resetZoom() } } else { withAnimation(.easeOut(duration: 0.2)) { setZoom(2.5); baseZoom = 2.5 } }
+                })
+                .simultaneousGesture(DragGesture(minimumDistance: 3)
+                    .onChanged { v in if zoom > 1.02 { pan = clampPan(CGSize(width: basePan.width + v.translation.width, height: basePan.height + v.translation.height)) } }
+                    .onEnded { _ in basePan = pan })
+                .onAppear { width = geo.size.width; area = geo.size }
+                .onChange(of: geo.size) { _, z in width = z.width; area = z }
             }
         }
         .background(Color.black.onTapGesture(perform: close))
@@ -259,10 +274,13 @@ struct PhotoViewer: View {
         .focusable().focusEffectDisabled().focused($focused)
         .onKeyPress(.leftArrow) { go(index - 1); return .handled }
         .onKeyPress(.rightArrow) { go(index + 1); return .handled }
+        .onKeyPress(characters: CharacterSet(charactersIn: "+=")) { _ in withAnimation(.easeOut(duration: 0.15)) { stepZoom(1.5) }; return .handled }
+        .onKeyPress(characters: CharacterSet(charactersIn: "-_")) { _ in withAnimation(.easeOut(duration: 0.15)) { stepZoom(1 / 1.5) }; return .handled }
+        .onKeyPress(characters: CharacterSet(charactersIn: "0")) { _ in withAnimation(.easeOut(duration: 0.15)) { resetZoom() }; return .handled }
         .onExitCommand(perform: close)
         .onAppear { focused = true; installMonitor(); loadURL() }
         .onDisappear { if let m = monitor { NSEvent.removeMonitor(m); monitor = nil } }
-        .onChange(of: index) { _, _ in loadURL() }
+        .onChange(of: index) { _, _ in resetZoom(); loadURL() }
         .onReceive(NotificationCenter.default.publisher(for: .pbMediaReady)) { _ in loadURL() }
     }
 
@@ -279,6 +297,15 @@ struct PhotoViewer: View {
                 Button(action: close) { Image(systemName: "xmark").font(.system(size: 13, weight: .semibold)).frame(width: 30, height: 30) }
                     .buttonStyle(.plain).background(Circle().fill(.white.opacity(0.16))).keyboardShortcut(.cancelAction)
                 Spacer()
+                if current?.video == false {
+                    HStack(spacing: 0) {
+                        zoomButton("minus") { withAnimation(.easeOut(duration: 0.15)) { stepZoom(1 / 1.5) } }
+                        Button { withAnimation(.easeOut(duration: 0.15)) { resetZoom() } } label: {
+                            Text("\(Int((zoom * 100).rounded()))%").font(.system(size: 12, weight: .medium)).monospacedDigit().frame(width: 48, height: 30)
+                        }.buttonStyle(.plain).help("Actual fit (0)")
+                        zoomButton("plus") { withAnimation(.easeOut(duration: 0.15)) { stepZoom(1.5) } }
+                    }.background(Capsule().fill(.white.opacity(0.16)))
+                }
                 if let url {
                     ShareLink(item: url) {
                         Image(systemName: "square.and.arrow.up").font(.system(size: 13, weight: .medium)).foregroundStyle(.white)
@@ -291,6 +318,22 @@ struct PhotoViewer: View {
         }
         .foregroundStyle(.white)
         .padding(.horizontal, 20).padding(.vertical, 12)
+    }
+
+    private func zoomButton(_ icon: String, _ a: @escaping () -> Void) -> some View {
+        Button(action: a) { Image(systemName: icon).font(.system(size: 12, weight: .semibold)).frame(width: 32, height: 30).contentShape(Rectangle()) }
+            .buttonStyle(.plain).help(icon == "plus" ? "Zoom in (+)" : "Zoom out (-)")
+    }
+
+    // MARK: zoom
+
+    private func setZoom(_ z: CGFloat) { zoom = min(max(z, 0.8), 8); pan = clampPan(pan) }
+    private func stepZoom(_ f: CGFloat) { let z = min(max(zoom * f, 1), 8); setZoom(z); baseZoom = zoom; if zoom <= 1.02 { resetZoom() } }
+    private func resetZoom() { zoom = 1; baseZoom = 1; pan = .zero; basePan = .zero }
+    /// Keeps the picture from being dragged completely out of view.
+    private func clampPan(_ p: CGSize) -> CGSize {
+        let mx = max(0, area.width * (zoom - 1) / 2), my = max(0, area.height * (zoom - 1) / 2)
+        return CGSize(width: min(max(p.width, -mx), mx), height: min(max(p.height, -my), my))
     }
 
     private func arrow(_ name: String, enabled: Bool, _ a: @escaping () -> Void) -> some View {
@@ -316,6 +359,16 @@ struct PhotoViewer: View {
     private func installMonitor() {
         guard monitor == nil else { return }
         monitor = NSEvent.addLocalMonitorForEvents(matching: .scrollWheel) { e in
+            if e.modifierFlags.contains(.command) || e.modifierFlags.contains(.option) {   // ⌘ or ⌥ + scroll = zoom
+                let f = 1 + e.scrollingDeltaY * (e.hasPreciseScrollingDeltas ? 0.01 : 0.05)
+                setZoom(zoom * f); baseZoom = zoom
+                if e.phase.contains(.ended) && zoom <= 1.02 { resetZoom() }
+                return nil
+            }
+            if zoom > 1.02 {                                                                    // zoomed in: scrolling moves the picture
+                if e.hasPreciseScrollingDeltas { pan = clampPan(CGSize(width: pan.width + e.scrollingDeltaX, height: pan.height + e.scrollingDeltaY)); basePan = pan; return nil }
+                return e
+            }
             guard e.hasPreciseScrollingDeltas else { return e }
             if e.phase.contains(.began) { tracking = abs(e.scrollingDeltaX) > abs(e.scrollingDeltaY) }
             guard tracking else { return e }
@@ -361,6 +414,8 @@ struct ViewerPage: View {
     let model: AppModel
     let item: MediaItem
     let isCurrent: Bool
+    var zoom: CGFloat = 1
+    var pan: CGSize = .zero
     @State private var thumb: NSImage?
     @State private var full: NSImage?
     @State private var url: URL?
@@ -372,9 +427,13 @@ struct ViewerPage: View {
         ZStack {
             if item.video { videoBody }
             else if let full {
-                Image(nsImage: full).resizable().scaledToFit()
-                    .onDrag { url.flatMap { NSItemProvider(contentsOf: $0) } ?? NSItemProvider() }
-                        preview: { Image(nsImage: full).resizable().scaledToFit().frame(width: 140, height: 140) }
+                if zoom > 1.02 {
+                    Image(nsImage: full).resizable().scaledToFit().scaleEffect(zoom).offset(pan)
+                } else {
+                    Image(nsImage: full).resizable().scaledToFit().scaleEffect(zoom).offset(pan)
+                        .onDrag { url.flatMap { NSItemProvider(contentsOf: $0) } ?? NSItemProvider() }
+                            preview: { Image(nsImage: full).resizable().scaledToFit().frame(width: 140, height: 140) }
+                }
             } else if let thumb {
                 Image(nsImage: thumb).resizable().scaledToFit().overlay(alignment: .bottom) {
                     if isCurrent { ProgressView().controlSize(.small).padding(8).background(.ultraThinMaterial, in: Capsule()).padding(.bottom, 16) }
