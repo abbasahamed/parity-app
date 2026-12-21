@@ -287,37 +287,36 @@ struct PhotoViewer: View {
     // MARK: layout
 
     private var topBar: some View {
-        ZStack {
+        HStack(spacing: 8) {
+            Button(action: close) { Image(systemName: "xmark").font(.system(size: 13, weight: .semibold)).frame(width: 30, height: 30) }
+                .buttonStyle(.plain).background(Circle().fill(.white.opacity(0.16))).keyboardShortcut(.cancelAction)
             VStack(spacing: 1) {
                 Text(current?.name ?? "").font(.system(size: 13, weight: .semibold)).lineLimit(1).truncationMode(.middle)
                 Text("\(index + 1) of \(items.count)").font(.system(size: 11)).foregroundStyle(.white.opacity(0.6))
             }
-            .frame(maxWidth: 360)
-            HStack(spacing: 8) {
-                Button(action: close) { Image(systemName: "xmark").font(.system(size: 13, weight: .semibold)).frame(width: 30, height: 30) }
-                    .buttonStyle(.plain).background(Circle().fill(.white.opacity(0.16))).keyboardShortcut(.cancelAction)
-                Spacer()
-                if current?.video == false {
-                    HStack(spacing: 0) {
-                        zoomButton("minus") { withAnimation(.easeOut(duration: 0.15)) { stepZoom(1 / 1.5) } }
-                        Button { withAnimation(.easeOut(duration: 0.15)) { resetZoom() } } label: {
-                            Text("\(Int((zoom * 100).rounded()))%").font(.system(size: 12, weight: .medium)).monospacedDigit().frame(width: 48, height: 30)
-                        }.buttonStyle(.plain).help("Actual fit (0)")
-                        zoomButton("plus") { withAnimation(.easeOut(duration: 0.15)) { stepZoom(1.5) } }
-                    }.background(Capsule().fill(.white.opacity(0.16)))
-                }
-                if let url {
-                    ShareLink(item: url) {
-                        Image(systemName: "square.and.arrow.up").font(.system(size: 13, weight: .medium)).foregroundStyle(.white)
-                            .frame(width: 30, height: 30).background(Circle().fill(.white.opacity(0.16)))
-                    }.buttonStyle(.plain).help("Share")
-                }
-                pill("Save", "square.and.arrow.down") { if let url { save(url) } }.opacity(url == nil ? 0.4 : 1).disabled(url == nil)
-                pill("Show in Finder", "folder") { if let url { NSWorkspace.shared.activateFileViewerSelecting([url]) } }.opacity(url == nil ? 0.4 : 1).disabled(url == nil)
+            .frame(maxWidth: .infinity).padding(.horizontal, 8).layoutPriority(-1)
+            if current?.video == false {
+                HStack(spacing: 0) {
+                    zoomButton("minus") { withAnimation(.easeOut(duration: 0.15)) { stepZoom(1 / 1.5) } }
+                    Button { withAnimation(.easeOut(duration: 0.15)) { resetZoom() } } label: {
+                        Text("\(Int((zoom * 100).rounded()))%").font(.system(size: 12, weight: .medium)).monospacedDigit().frame(width: 48, height: 30)
+                    }.buttonStyle(.plain).help("Fit to window (0)")
+                    zoomButton("plus") { withAnimation(.easeOut(duration: 0.15)) { stepZoom(1.5) } }
+                }.background(Capsule().fill(.white.opacity(0.16))).fixedSize()
             }
+            if let url {
+                ShareLink(item: url) {
+                    Image(systemName: "square.and.arrow.up").font(.system(size: 13, weight: .medium)).foregroundStyle(.white)
+                        .frame(width: 30, height: 30).background(Circle().fill(.white.opacity(0.16)))
+                }.buttonStyle(.plain).help("Share")
+            }
+            pill("Save", "square.and.arrow.down") { if let url { save(url) } }.opacity(url == nil ? 0.4 : 1).disabled(url == nil).fixedSize()
+            pill("Show in Finder", "folder") { if let url { NSWorkspace.shared.activateFileViewerSelecting([url]) } }.opacity(url == nil ? 0.4 : 1).disabled(url == nil).fixedSize()
         }
         .foregroundStyle(.white)
         .padding(.horizontal, 20).padding(.vertical, 12)
+        .background(Color.black)
+        .zIndex(1)
     }
 
     private func zoomButton(_ icon: String, _ a: @escaping () -> Void) -> some View {
