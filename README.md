@@ -22,6 +22,7 @@
 | | |
 |---|---|
 | **Messages** | Read and send SMS and MMS from the Mac. Reply to RCS chats through notifications. |
+| **Verification codes** | A code in a text or notification pops up on the Mac with a Copy button. Optionally copy it automatically. |
 | **Calls** | See incoming calls, answer, decline or dial from the Mac. Audio stays on the phone. |
 | **Photos** | Browse albums, view photos and video, drag images to Finder. |
 | **Notifications** | Mirrored both ways. Dismiss on one device, it clears on the other. Click one to open it on the phone. |

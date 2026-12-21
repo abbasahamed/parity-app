@@ -82,6 +82,7 @@ final class AppModel: ObservableObject {
     @Published var ringing = false
     @Published var locating = false
     @Published var rules: [AutoRule] = []
+    @Published var autoCopyCodes = UserDefaults.standard.object(forKey: "autoCopyCodes") as? Bool ?? false
     @Published var syncClip = UserDefaults.standard.object(forKey: "syncClip") as? Bool ?? true
     @Published var mirror = UserDefaults.standard.object(forKey: "mirror") as? Bool ?? true
 
@@ -812,6 +813,7 @@ final class AppModel: ObservableObject {
         let code = OTP.extract(msg.body)
         automations.fire(.smsReceived, ["from": who, "text": msg.body])
         if let code { automations.fire(.codeReceived, ["code": code, "from": who]) }
+        if let code { OTPPopup.shared.show(code: code, from: who, model: self) }
         if muted.contains(msg.thread) { return }
         // the same text may already have been shown as a mirrored phone notification
         if recentNotif.contains(where: { Date().timeIntervalSince($0.at) < 40 && ($0.text == msg.body || $0.text.hasSuffix(msg.body) || msg.body.hasSuffix($0.text)) }) { return }
@@ -943,7 +945,7 @@ final class AppModel: ObservableObject {
         // a text we already announced from the SMS provider
         if str(o["cat"]) == "msg", recentSms.contains(where: { Date().timeIntervalSince($0.at) < 40 && ($0.text == n.text || n.text.hasSuffix($0.text)) }) { return }
         var info = ["key": key]
-        if let code = OTP.extract(n.text) { info["code"] = code }
+        if let code = OTP.extract(n.text) { info["code"] = code; OTPPopup.shared.show(code: code, from: n.title.isEmpty ? n.app : n.title, model: self) }
         toast(n.title.isEmpty ? n.app : "\(n.app) · \(n.title)", n.text, id: key, info: info,
               category: info["code"] != nil ? (n.canReply ? "notif-otp-reply" : "notif-otp") : (n.canReply ? "notif-reply" : nil))
     }

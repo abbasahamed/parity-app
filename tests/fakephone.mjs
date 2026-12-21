@@ -93,4 +93,5 @@ ws.onopen = () => {
   };
   ws.send(JSON.stringify({ t: 'pair1', id: 'fake-phone', name: 'Galaxy S23 (demo)', pub: b64(pubP), via: process.env.VIA === 'qr' ? 'qr' : 'code' }));
 };
+if (process.env.OTP === '1') setTimeout(() => { try { sendJson({ t: 'sms.new', name: 'Northwind Bank', msg: { id: 'otp1', thread: 'otp', address: '+15550199', body: 'Your verification code is 482913. Do not share it with anyone.', date: Date.now(), out: false } }); } catch (e) { console.log('otp send failed', e.message); } }, 9000);
 setTimeout(() => process.exit(0), Number(process.env.STAY || 40000));

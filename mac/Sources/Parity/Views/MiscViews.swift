@@ -312,6 +312,10 @@ VStack(alignment: .leading, spacing: 8) {
                         Toggle("", isOn: $model.mirror).labelsHidden().onChange(of: model.mirror) { _, v in UserDefaults.standard.set(v, forKey: "mirror") }
                     }
                     Divider().overlay(Color.pbHair)
+                    row("Copy verification codes automatically", "A code in a text or notification goes straight to your clipboard") {
+                        Toggle("", isOn: $model.autoCopyCodes).labelsHidden().onChange(of: model.autoCopyCodes) { _, v in UserDefaults.standard.set(v, forKey: "autoCopyCodes") }
+                    }
+                    Divider().overlay(Color.pbHair)
                     row("Open Parity at login") {
                         Toggle("", isOn: $login).labelsHidden().onChange(of: login) { _, v in
                             do { if v { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() } }
