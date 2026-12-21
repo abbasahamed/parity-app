@@ -13,7 +13,7 @@
 
 [**Website**](https://abbasahamed.github.io/parity-app/) &nbsp;·&nbsp; [**Download for Mac (DMG)**](../../releases/latest) &nbsp;·&nbsp; [**Download for Android (APK)**](../../releases/latest)
 
-<img src="docs/screenshots/light-messages.png" width="820" alt="Parity on Mac: Messages">
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/mac-dark-messages.png"><img src="docs/screenshots/mac-light-messages.png" width="820" alt="Parity on Mac: Messages"></picture>
 
 </div>
 
@@ -32,25 +32,26 @@
 
 ## Screenshots
 
-Demo data only.
+Demo data only. Images follow your GitHub theme (light or dark).
+
+### Mac
 
 <table>
 <tr>
-<td><img src="docs/screenshots/light-home.png" alt="Home"></td>
-<td><img src="docs/screenshots/light-calls.png" alt="Calls"></td>
+<td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/mac-dark-home.png"><img src="docs/screenshots/mac-light-home.png" width="400" alt="Home"></picture><br><sub><b>Home</b>: phone status and what is waiting</sub></td>
+<td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/mac-dark-calls.png"><img src="docs/screenshots/mac-light-calls.png" width="400" alt="Calls"></picture><br><sub><b>Calls</b>: log, dial pad, answer and decline</sub></td>
 </tr>
 <tr>
-<td><img src="docs/screenshots/light-photos.png" alt="Photos"></td>
-<td><img src="docs/screenshots/dark-messages.png" alt="Dark mode"></td>
+<td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/mac-dark-photos.png"><img src="docs/screenshots/mac-light-photos.png" width="400" alt="Photos"></picture><br><sub><b>Photos</b>: your gallery, by date</sub></td>
+<td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/mac-dark-phone.png"><img src="docs/screenshots/mac-light-phone.png" width="400" alt="Phone"></picture><br><sub><b>Phone</b>: battery, network, storage, sound</sub></td>
 </tr>
 </table>
 
 ### Android
 
-<p>
-<img src="docs/screenshots/android-pair.png" width="240" alt="Pairing">
-<img src="docs/screenshots/android-settings.png" width="240" alt="Permissions">
-<img src="docs/screenshots/android-pair-dark.png" width="240" alt="Dark mode">
+<p align="center">
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/android-dark.png"><img src="docs/screenshots/android-light.png" width="620" alt="Parity on Android: pairing and permissions"></picture>
+<br><sub><b>Pairing</b> (scan a QR code or enter the code) and <b>Settings</b> (each permission powers one Mac feature)</sub>
 </p>
 
 ## Install
