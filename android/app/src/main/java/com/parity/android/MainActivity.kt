@@ -134,7 +134,7 @@ class MainActivity : ComponentActivity() {
 
 private class Perm(val title: String, val desc: String, val icon: ImageVector, val runtime: Array<String> = emptyArray(),
                    val intent: ((Context) -> Intent)? = null, val granted: (Context) -> Boolean,
-                   val runtimeFor: ((Context) -> Array<String>)? = null)
+                   val runtimeFor: ((Context) -> Array<String>)? = null, val partial: ((Context) -> Boolean)? = null)
 
 private fun perms(): List<Perm> = listOf(
     Perm("Notifications", "Shows the connection status while Parity runs", Icons.Rounded.Notifications,
@@ -148,7 +148,8 @@ private fun perms(): List<Perm> = listOf(
         granted = { c -> listOf(Manifest.permission.READ_PHONE_STATE, Manifest.permission.READ_CALL_LOG, Manifest.permission.CALL_PHONE, Manifest.permission.ANSWER_PHONE_CALLS).all { c.checkSelfPermission(it) == 0 } }),
     Perm("Photos and videos", "Browse your gallery on your Mac (choose Allow all)", Icons.Rounded.PhotoLibrary,
         runtime = arrayOf(Manifest.permission.READ_MEDIA_IMAGES, Manifest.permission.READ_MEDIA_VIDEO),
-        granted = { it.checkSelfPermission(Manifest.permission.READ_MEDIA_IMAGES) == 0 && it.checkSelfPermission(Manifest.permission.READ_MEDIA_VIDEO) == 0 }),
+        granted = { it.checkSelfPermission(Manifest.permission.READ_MEDIA_IMAGES) == 0 && it.checkSelfPermission(Manifest.permission.READ_MEDIA_VIDEO) == 0 },
+        partial = { Build.VERSION.SDK_INT >= 34 && it.checkSelfPermission("android.permission.READ_MEDIA_VISUAL_USER_SELECTED") == 0 }),
     Perm("Notification access", "Mirror notifications and reply to RCS chats", Icons.Rounded.NotificationsActive,
         intent = { Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS) },
         granted = { c -> Settings.Secure.getString(c.contentResolver, "enabled_notification_listeners")?.contains(c.packageName) == true }),
@@ -161,7 +162,8 @@ private fun perms(): List<Perm> = listOf(
             if (c.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != 0) arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
             else arrayOf(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
         },
-        granted = { it.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == 0 && it.checkSelfPermission(Manifest.permission.ACCESS_BACKGROUND_LOCATION) == 0 }),
+        granted = { it.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == 0 && it.checkSelfPermission(Manifest.permission.ACCESS_BACKGROUND_LOCATION) == 0 },
+        partial = { it.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == 0 }),
     Perm("Display over other apps", "Lets your Mac set alarms and timers", Icons.Rounded.Layers,
         intent = { Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${it.packageName}")) },
         granted = { Settings.canDrawOverlays(it) }),
@@ -381,6 +383,8 @@ private fun SettingsScreen(state: Int, refresh: () -> Unit, back: () -> Unit) {
     // Re-check every permission whenever the screen comes back (after a system dialog or Settings page) and after each result.
     var rev by remember { mutableIntStateOf(0) }
     val askPerms = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { rev++; refresh() }
+    // Some phones apply a grant a moment after the dialog closes, so also re-check once a second while this screen is open.
+    LaunchedEffect(Unit) { while (true) { kotlinx.coroutines.delay(1000); rev++ } }
     DisposableEffect(ctx) {
         val lc = (ctx as? androidx.activity.ComponentActivity)?.lifecycle
         val obs = androidx.lifecycle.LifecycleEventObserver { _, e -> if (e == androidx.lifecycle.Lifecycle.Event.ON_RESUME) rev++ }
@@ -412,8 +416,11 @@ private fun SettingsScreen(state: Int, refresh: () -> Unit, back: () -> Unit) {
             val list = perms()
             list.forEachIndexed { i, p ->
                 val ok = remember(state, rev) { p.granted(ctx) }
+                // Some of it is allowed but not all (e.g. "Select photos", or location "only while using"): offer to finish in app settings.
+                val part = !ok && remember(state, rev) { p.partial?.invoke(ctx) ?: p.runtime.any { ctx.checkSelfPermission(it) == 0 } }
                 Row(Modifier.fillMaxWidth().clickable(enabled = !ok) {
-                    if (p.runtimeFor != null) askPerms.launch(p.runtimeFor.invoke(ctx))
+                    if (part) ctx.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${ctx.packageName}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                    else if (p.runtimeFor != null) askPerms.launch(p.runtimeFor.invoke(ctx))
                     else if (p.runtime.isNotEmpty()) askPerms.launch(p.runtime)
                     else p.intent?.let { ctx.startActivity(it(ctx).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
                 }.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -421,11 +428,11 @@ private fun SettingsScreen(state: Int, refresh: () -> Unit, back: () -> Unit) {
                     Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) {
                         Text(p.title, fontWeight = FontWeight.Medium, fontSize = 15.sp, color = T.text)
-                        Text(p.desc, fontSize = 12.sp, color = T.sub, lineHeight = 16.sp)
+                        Text(if (part) "Partly allowed. Tap Finish, then Permissions, and choose Allow all." else p.desc, fontSize = 12.sp, color = if (part) T.bad else T.sub, lineHeight = 16.sp)
                     }
                     Spacer(Modifier.width(10.dp))
                     if (ok) Row(verticalAlignment = Alignment.CenterVertically) { Icon(Icons.Rounded.Check, null, tint = T.good, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(4.dp)); Text("On", fontSize = 13.sp, color = T.good, fontWeight = FontWeight.Medium) }
-                    else Box(Modifier.clip(RoundedCornerShape(50)).background(T.ink).padding(horizontal = 14.dp, vertical = 7.dp)) { Text("Allow", color = T.inkText, fontSize = 13.sp, fontWeight = FontWeight.SemiBold) }
+                    else Box(Modifier.clip(RoundedCornerShape(50)).background(T.ink).padding(horizontal = 14.dp, vertical = 7.dp)) { Text(if (part) "Finish" else "Allow", color = T.inkText, fontSize = 13.sp, fontWeight = FontWeight.SemiBold) }
                 }
                 if (i < list.lastIndex) Box(Modifier.padding(start = 70.dp).fillMaxWidth().height(0.75.dp).background(T.hair))
             }
