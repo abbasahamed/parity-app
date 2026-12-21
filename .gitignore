@@ -22,3 +22,4 @@ PhoneBridge.apk
 mac/PhoneBridge.app/
 *.app/
 .vercel
+.dmgbuild-venv/
