@@ -36,11 +36,13 @@ class BridgeService : Service() {
     }
     private val handler = Handler(Looper.getMainLooper())
     /** Runs only while connected (or while the app is open). A short grace period rides out Wi-Fi blips; then we stop for good. */
-    private val stopWhenIdle = Runnable { if (!Bridge.connected && !Bridge.uiVisible) stopSelf() }
+    private var idlePending = false
+    private val stopWhenIdle = Runnable { idlePending = false; if (!Bridge.connected && !Bridge.uiVisible) stopSelf() }
     private var lastText = ""
+    /** Starts the countdown once and never restarts it: the retry loop updates the status every few seconds and must not keep the service alive. */
     private fun checkIdle() {
-        handler.removeCallbacks(stopWhenIdle)
-        if (!Bridge.connected && !Bridge.uiVisible) handler.postDelayed(stopWhenIdle, 60_000)
+        if (Bridge.connected || Bridge.uiVisible) { handler.removeCallbacks(stopWhenIdle); idlePending = false; return }
+        if (!idlePending) { idlePending = true; handler.postDelayed(stopWhenIdle, 60_000) }
     }
     private val hook: () -> Unit = {
         // Only touch the notification when its text changed, so a dismissed one does not pop back on every state update.
