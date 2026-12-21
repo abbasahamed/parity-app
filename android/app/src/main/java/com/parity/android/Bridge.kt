@@ -69,6 +69,8 @@ object Bridge {
     private var nextNotifId = 100
     private var lastBattery: Pair<Int, Boolean>? = null
 
+    /** True while the Parity screen is showing. The background service stays up only while connected or while this is true. */
+    @Volatile var uiVisible = false
     @Volatile var connected = false; private set
     @Volatile var connecting = false; private set
     @Volatile var status = "Starting…"; private set

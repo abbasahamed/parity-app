@@ -18,6 +18,8 @@ import android.service.notification.StatusBarNotification
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 import android.app.Notification
+import android.os.Handler
+import android.os.Looper
 import android.app.NotificationManager
 import java.util.concurrent.atomic.AtomicInteger
 
@@ -32,7 +34,19 @@ class BridgeService : Service() {
             if (lvl >= 0) Bridge.battery(lvl * 100 / scale, charging)
         }
     }
-    private val hook: () -> Unit = { getSystemService(NotificationManager::class.java).notify(1, build()) }
+    private val handler = Handler(Looper.getMainLooper())
+    /** Runs only while connected (or while the app is open). A short grace period rides out Wi-Fi blips; then we stop for good. */
+    private val stopWhenIdle = Runnable { if (!Bridge.connected && !Bridge.uiVisible) stopSelf() }
+    private var lastText = ""
+    private fun checkIdle() {
+        handler.removeCallbacks(stopWhenIdle)
+        if (!Bridge.connected && !Bridge.uiVisible) handler.postDelayed(stopWhenIdle, 60_000)
+    }
+    private val hook: () -> Unit = {
+        // Only touch the notification when its text changed, so a dismissed one does not pop back on every state update.
+        if (Bridge.status != lastText) { lastText = Bridge.status; getSystemService(NotificationManager::class.java).notify(1, build()) }
+        checkIdle()
+    }
 
     private fun build(): Notification =
         Notification.Builder(this, Bridge.CH_STATUS)
@@ -49,14 +63,17 @@ class BridgeService : Service() {
         Sync.install(this)
         if (Build.VERSION.SDK_INT >= 34) startForeground(1, build(), ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
         else startForeground(1, build())
+        lastText = Bridge.status
         Bridge.listeners.add(hook)
         Bridge.start()
+        checkIdle()
         registerReceiver(battery, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
     }
 
-    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int) = START_STICKY
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int) = START_NOT_STICKY
     override fun onBind(i: Intent?) = null
     override fun onDestroy() {
+        handler.removeCallbacks(stopWhenIdle)
         Bridge.listeners.remove(hook)
         runCatching { unregisterReceiver(battery) }
         Bridge.stop()
@@ -76,8 +93,7 @@ class NotifListener : NotificationListenerService() {
 
     override fun onListenerConnected() {
         instance = this
-        Bridge.setup(this)
-        if (Bridge.paired) BridgeService.start(this)
+        Bridge.setup(this)   // no background service here: Parity only runs while connected or open
     }
     override fun onListenerDisconnected() { instance = null }
     override fun onNotificationPosted(sbn: StatusBarNotification) { Bridge.setup(this); Bridge.forward(sbn); Sync.onNotification(sbn) }
@@ -86,8 +102,7 @@ class NotifListener : NotificationListenerService() {
 
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(c: Context, i: Intent) {
-        Bridge.setup(c)
-        if (Bridge.paired) BridgeService.start(c)
+        Bridge.setup(c)      // nothing to start at boot: Parity connects when you open it
     }
 }
 
@@ -106,11 +121,10 @@ class ShareActivity : Activity() {
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
         Bridge.setup(this)
-        BridgeService.start(this)
         val uris = if (intent.action == Intent.ACTION_SEND_MULTIPLE) uriList() else listOfNotNull(uriExtra())
         val text = intent.getStringExtra(Intent.EXTRA_TEXT)
 
-        if (!Bridge.connected) { Bridge.toast("Parity isn't connected to your Mac"); finish(); return }
+        if (!Bridge.connected) { Bridge.toast("Parity isn't connected. Open Parity to connect to your Mac."); finish(); return }
         if (uris.isEmpty()) {
             if (!text.isNullOrEmpty() && Bridge.sendClip(text)) Bridge.toast("Sent to Mac clipboard")
             finish(); return

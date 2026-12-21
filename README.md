@@ -60,6 +60,10 @@ Demo data only.
 4. Open Parity on both. On the phone tap **Scan QR code** and scan the code shown on the Mac, or type the Mac's 6-digit code. Both devices must be on the same Wi-Fi (or the phone's hotspot).
 5. On the phone, open Settings → Access for Mac features and allow what you want. Nothing is on until you allow it.
 
+## Battery and background use
+
+The Android app only runs in the background while it is connected to your Mac (you will see one quiet "Parity" notification). If the connection drops it keeps trying for about a minute, then stops completely: no notification, no network searching. Open Parity on the phone to connect again.
+
 ## About install warnings
 
 If Android says **"App blocked to protect your device"**, that is Google Play Protect, not a fault in Parity. Google blocks apps installed from a browser or file manager when they declare SMS or notification-access permissions, because scam apps abuse them. Parity needs those to show your messages and notifications on the Mac, and a hobby project cannot get a Play Store exception for them. No code change removes this.

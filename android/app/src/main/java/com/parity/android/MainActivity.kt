@@ -127,6 +127,8 @@ class MainActivity : ComponentActivity() {
             .setNegativeButton("Cancel", null).show()
     }
 
+    override fun onStart() { super.onStart(); Bridge.uiVisible = true; BridgeService.start(this) }
+    override fun onStop() { super.onStop(); Bridge.uiVisible = false; Bridge.notifyState() }
     override fun onResume() { super.onResume(); tick.intValue++; Sync.permissionsChanged() }
 }
 
