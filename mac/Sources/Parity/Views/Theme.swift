@@ -49,50 +49,50 @@ struct ControlSurface<S: InsettableShape>: ViewModifier {
         if ink {
             content.background(shape.fill(Color.pbDark))
         } else {
-            content.background(shape.fill(Color.pbCard).shadow(color: .pbHi, radius: 3, x: -1.5, y: -1.5).shadow(color: .pbLo, radius: 5, x: 2, y: 2))
+            content.background(shape.fill(Color.pbCard))
                 .overlay(shape.strokeBorder(Color.pbHair, lineWidth: 0.75))
         }
     }
 }
 
-/// Raised surface (cards, rows, chips): light from the top left, with a visible hairline so it never relies on shadow alone.
+/// Surface for cards and rows: a flat fill and a hairline edge. No drop shadows, so it reads as part of the window.
 struct Raised: ViewModifier {
     var radius: CGFloat; var small: Bool; var fill: Color
     func body(content: Content) -> some View {
+        let r = min(radius, small ? 10 : 12)
         content
-            .background(
-                RoundedRectangle(cornerRadius: radius, style: .continuous).fill(fill)
-                    .shadow(color: .pbHi, radius: small ? 3 : 5, x: small ? -1.5 : -3, y: small ? -1.5 : -3)
-                    .shadow(color: .pbLo, radius: small ? 5 : 9, x: small ? 2 : 3, y: small ? 2 : 4)
-            )
-            .overlay(RoundedRectangle(cornerRadius: radius, style: .continuous).strokeBorder(Color.pbHair, lineWidth: 0.75))
+            .background(RoundedRectangle(cornerRadius: r, style: .continuous).fill(fill))
+            .overlay(RoundedRectangle(cornerRadius: r, style: .continuous).strokeBorder(Color.pbHair, lineWidth: 0.75))
     }
 }
 
-/// Pressed-in surface (fields, tracks, the phone status chip).
+/// Inset surface for fields and tracks: a flat, slightly darker fill with a hairline.
 struct Well: ViewModifier {
     var radius: CGFloat
-    @ViewBuilder func body(content: Content) -> some View {
-        content.background {
-            let r = RoundedRectangle(cornerRadius: radius, style: .continuous)
-            // Pressed-in look from a flat fill plus a light-to-dark edge: no blur, so it costs nothing while scrolling.
-            r.fill(Color.pbWell)
-                .overlay(r.strokeBorder(LinearGradient(colors: [Color.pbLo.opacity(0.7), Color.pbHi], startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 1.25))
-                .overlay(r.strokeBorder(Color.pbHair, lineWidth: 0.5))
-        }
+    func body(content: Content) -> some View {
+        let r = RoundedRectangle(cornerRadius: min(radius, 9), style: .continuous)
+        content.background(r.fill(Color.pbWell)).overlay(r.strokeBorder(Color.pbHair, lineWidth: 0.75))
+    }
+}
+
+/// A flat circle for avatars and icon badges.
+struct Disc: ViewModifier {
+    func body(content: Content) -> some View {
+        content.background(Circle().fill(Color.pbWell)).overlay(Circle().strokeBorder(Color.pbHair, lineWidth: 0.75))
     }
 }
 
 extension View {
     func raised(_ radius: CGFloat = 24, small: Bool = false, fill: Color = .pbCard) -> some View { modifier(Raised(radius: radius, small: small, fill: fill)) }
     func well(_ radius: CGFloat = 999) -> some View { modifier(Well(radius: radius)) }
+    func disc() -> some View { modifier(Disc()) }
     /// Kept for the existing call sites: now a raised surface.
     func glassPanel(_ radius: CGFloat = 12, tint: Color? = nil, interactive: Bool = false) -> some View {
-        raised(max(radius, 18), small: true)
+        raised(radius, small: true)
     }
     /// Type scale from the design: 30 semibold titles, 17 section heads, 13 captions.
-    func pbTitle() -> some View { font(.system(size: 30, weight: .semibold)).tracking(-0.7) }
-    func pbSection() -> some View { font(.system(size: 17, weight: .semibold)) }
+    func pbTitle() -> some View { font(.system(size: 24, weight: .semibold)).tracking(-0.4) }
+    func pbSection() -> some View { font(.system(size: 15, weight: .semibold)) }
 }
 
 // MARK: - Controls
@@ -104,15 +104,14 @@ struct PillStyle: ButtonStyle {
     var small = false
     @Environment(\.isEnabled) private var enabled
     func makeBody(configuration c: Configuration) -> some View {
-        let h: CGFloat = small ? 34 : 42
+        let h: CGFloat = small ? 30 : 36
         c.label
-            .font(.system(size: small ? 13 : 14, weight: .semibold))
-            .padding(.horizontal, small ? 14 : 20).frame(height: h)
+            .font(.system(size: 13, weight: .medium))
+            .padding(.horizontal, small ? 12 : 16).frame(height: h)
             .foregroundStyle(kind == .ink ? Color.pbDarkInk : (kind == .accent ? Color.pbAccentInk : Color.pbText))
             .modifier(PillSurface(kind: kind))
             .opacity(enabled ? 1 : 0.45)
-            .scaleEffect(c.isPressed ? 0.97 : 1)
-            .animation(.easeOut(duration: 0.12), value: c.isPressed)
+            .opacity(c.isPressed ? 0.8 : 1)
     }
 }
 
@@ -120,9 +119,9 @@ private struct PillSurface: ViewModifier {
     let kind: PillStyle.Kind
     @ViewBuilder func body(content: Content) -> some View {
         switch kind {
-        case .ink: content.modifier(ControlSurface(shape: Capsule(), ink: true))
-        case .ghost: content.modifier(ControlSurface(shape: Capsule()))
-        case .accent: content.background(Capsule().fill(Color.pbAccent))
+        case .ink: content.modifier(ControlSurface(shape: RoundedRectangle(cornerRadius: 8, style: .continuous), ink: true))
+        case .ghost: content.modifier(ControlSurface(shape: RoundedRectangle(cornerRadius: 8, style: .continuous)))
+        case .accent: content.background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Color.pbAccent))
         }
     }
 }
@@ -133,10 +132,10 @@ struct ChipStyle: ButtonStyle {
     func makeBody(configuration c: Configuration) -> some View {
         c.label
             .font(.system(size: 13, weight: .medium))
-            .padding(.horizontal, 16).frame(height: 32)
+            .padding(.horizontal, 12).frame(height: 28)
             .foregroundStyle(on ? Color.pbDarkInk : Color.pbSub)
-            .modifier(ControlSurface(shape: Capsule(), ink: on))
-            .scaleEffect(c.isPressed ? 0.97 : 1)
+            .modifier(ControlSurface(shape: RoundedRectangle(cornerRadius: 7, style: .continuous), ink: on))
+            .opacity(c.isPressed ? 0.8 : 1)
     }
 }
 
@@ -149,8 +148,8 @@ struct RoundStyle: ButtonStyle {
             .font(.system(size: size * 0.42, weight: .medium))
             .frame(width: size, height: size)
             .foregroundStyle(ink ? Color.pbDarkInk : Color.pbText)
-            .modifier(ControlSurface(shape: Circle(), ink: ink))
-            .scaleEffect(c.isPressed ? 0.94 : 1)
+            .modifier(ControlSurface(shape: RoundedRectangle(cornerRadius: max(7, size * 0.28), style: .continuous), ink: ink))
+            .opacity(c.isPressed ? 0.8 : 1)
     }
 }
 
@@ -174,10 +173,9 @@ struct PBSwitchStyle: ToggleStyle {
             Spacer(minLength: 12)
             Button { withAnimation(.easeOut(duration: 0.15)) { c.isOn.toggle() } } label: {
                 ZStack(alignment: c.isOn ? .trailing : .leading) {
-                    Capsule().fill(c.isOn ? Color.pbDark : Color.pbWell).frame(width: 46, height: 28)
+                    Capsule().fill(c.isOn ? Color.pbDark : Color.pbWell).frame(width: 38, height: 22)
                         .overlay(Capsule().strokeBorder(Color.pbHair, lineWidth: 0.75))
-                    Circle().fill(c.isOn ? Color.pbDarkInk : Color.pbCard).frame(width: 22, height: 22).padding(4)
-                        .shadow(color: .pbLo.opacity(0.6), radius: 2, y: 1)
+                    Circle().fill(c.isOn ? Color.pbDarkInk : Color.pbFaint).frame(width: 16, height: 16).padding(3)
                 }
             }.buttonStyle(.plain)
             .accessibilityLabel(Text("toggle")).accessibilityValue(Text(c.isOn ? "On" : "Off"))
@@ -189,7 +187,7 @@ struct PBSwitchStyle: ToggleStyle {
 struct PBFieldStyle: TextFieldStyle {
     func _body(configuration: TextField<Self._Label>) -> some View {
         configuration.textFieldStyle(.plain)
-            .padding(.horizontal, 16).frame(height: 40).well(20)
+            .padding(.horizontal, 12).frame(height: 34).well(8)
     }
 }
 
@@ -209,7 +207,7 @@ struct Avatar: View {
             if initials.isEmpty { Image(systemName: "person.fill").font(.system(size: size * 0.4)).foregroundStyle(Color.pbSub) }
             else { Text(initials).font(.system(size: size * 0.38, weight: .semibold)).foregroundStyle(Color.pbSub) }
         }
-        .frame(width: size, height: size).well(size / 2)
+        .frame(width: size, height: size).disc()
     }
 }
 
@@ -218,8 +216,8 @@ struct EmptyState: View {
     var body: some View {
         VStack(spacing: 12) {
             Image(systemName: icon).font(.system(size: 26, weight: .light)).foregroundStyle(Color.pbSub)
-                .frame(width: 64, height: 64).well(32)
-            Text(title).font(.system(size: 17, weight: .semibold))
+                .frame(width: 56, height: 56).disc()
+            Text(title).font(.system(size: 15, weight: .semibold))
             Text(subtitle).font(.system(size: 13)).foregroundStyle(Color.pbSub).multilineTextAlignment(.center).frame(maxWidth: 320)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -227,7 +225,7 @@ struct EmptyState: View {
 }
 
 struct CardStyle: ViewModifier {
-    func body(content: Content) -> some View { content.padding(16).raised(22, small: true) }
+    func body(content: Content) -> some View { content.padding(14).raised(12, small: true) }
 }
 extension View { func card() -> some View { modifier(CardStyle()) } }
 
@@ -238,14 +236,14 @@ struct PageHeader<Trailing: View>: View {
     @ViewBuilder var trailing: () -> Trailing
     var body: some View {
         HStack(alignment: .bottom, spacing: 12) {
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 2) {
                 Text(title).pbTitle()
-                if !subtitle.isEmpty { Text(subtitle).font(.system(size: 14)).foregroundStyle(Color.pbSub).lineLimit(1) }
+                if !subtitle.isEmpty { Text(subtitle).font(.system(size: 13)).foregroundStyle(Color.pbSub).lineLimit(1) }
             }
             Spacer(minLength: 12)
             trailing().buttonStyle(.pbGhostSmall)
         }
-        .padding(.horizontal, 28).padding(.top, 32).padding(.bottom, 16)
+        .padding(.horizontal, 24).padding(.top, 28).padding(.bottom, 14)
     }
 }
 
@@ -277,7 +275,7 @@ struct ContactAvatar: View {
             if group {
                 ZStack {
                     Image(systemName: "person.2.fill").font(.system(size: size * 0.4)).foregroundStyle(Color.pbSub)
-                }.frame(width: size, height: size).well(size / 2)
+                }.frame(width: size, height: size).disc()
             } else if let img {
                 Image(nsImage: img).resizable().scaledToFill().frame(width: size, height: size).clipShape(Circle())
                     .overlay(Circle().strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.5))
@@ -314,7 +312,7 @@ struct QRView: View {
             else { Color.gray.opacity(0.2) }
         }
         .frame(width: size, height: size).padding(12)
-        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color.white))
+        .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.white))
     }
 }
 

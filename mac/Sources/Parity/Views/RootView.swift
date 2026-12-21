@@ -22,7 +22,7 @@ struct RootView: View {
     /// Opens and closes the sidebar; sits beside the traffic lights so it never moves.
     private var sidebarToggle: some View {
         Button { model.toggleSidebar() } label: { Image(systemName: "sidebar.left") }
-            .buttonStyle(RoundStyle(size: 28))
+            .buttonStyle(RoundStyle(size: 26))
             .help(model.sidebarOpen ? "Hide sidebar (⌃⌘S)" : "Show sidebar (⌃⌘S)")
             .accessibilityLabel(model.sidebarOpen ? "Hide sidebar" : "Show sidebar")
             .padding(.leading, 84).padding(.top, 9)
@@ -30,8 +30,9 @@ struct RootView: View {
 
     private var content: some View {
         HStack(spacing: 0) {
-            Sidebar(model: model).frame(width: 252).padding(.leading, 16).padding(.top, 48).padding(.bottom, 16)
-                .frame(width: model.sidebarOpen ? 268 : 0, alignment: .trailing)
+            Sidebar(model: model).frame(width: 224)
+                .frame(width: model.sidebarOpen ? 224 : 0, alignment: .trailing)
+                .clipped()
                 .opacity(model.sidebarOpen ? 1 : 0)
                 .allowsHitTesting(model.sidebarOpen)
                 .accessibilityHidden(!model.sidebarOpen)
@@ -67,7 +68,7 @@ struct RootView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .overlay { if dropping { DropOverlay(connected: model.connected) } }
         }
-        .background(LinearGradient(colors: [.pbTop, .pbBot], startPoint: .top, endPoint: .bottom).ignoresSafeArea())
+        .background(Color.pbTop.ignoresSafeArea())
         .overlay(alignment: .topLeading) { sidebarToggle }
         .ignoresSafeArea()
         .foregroundStyle(Color.pbText)
@@ -136,7 +137,7 @@ struct ErrorToast: View {
     }
 }
 
-/// Floating rounded sidebar card. One ink pill glides to whichever row (or the phone card) was tapped.
+/// Flat full-height sidebar, like a native Mac app. One tinted highlight glides to the row you pick.
 struct Sidebar: View {
     @ObservedObject var model: AppModel
     @Namespace private var glide
@@ -150,47 +151,54 @@ struct Sidebar: View {
         }
     }
 
-    static let glideAnimation = Animation.spring(response: 0.34, dampingFraction: 0.82)
+    static let glideAnimation = Animation.spring(response: 0.3, dampingFraction: 0.86)
 
     private func row(_ p: Page) -> some View {
         let on = model.page == p
         return Button { withAnimation(Self.glideAnimation) { model.page = p } } label: {
-            HStack(spacing: 12) {
-                Image(systemName: p.icon).font(.system(size: 15, weight: .regular)).frame(width: 20)
-                Text(p.rawValue).font(.system(size: 14, weight: on ? .semibold : .medium))
+            HStack(spacing: 10) {
+                Image(systemName: p.icon).font(.system(size: 14, weight: .regular)).frame(width: 20).foregroundStyle(on ? Color.pbText : Color.pbSub)
+                Text(p.rawValue).font(.system(size: 13, weight: on ? .semibold : .regular))
                 Spacer(minLength: 4)
-                if badge(p) > 0 { Text("\(badge(p))").font(.system(size: 12, weight: .medium)).opacity(on ? 0.85 : 0.7) }
+                if badge(p) > 0 {
+                    Text("\(badge(p))").font(.system(size: 11, weight: .semibold)).monospacedDigit()
+                        .padding(.horizontal, 6).frame(minWidth: 20, minHeight: 18)
+                        .background(Capsule().fill(on ? Color.pbDark : Color.pbHair)).foregroundStyle(on ? Color.pbDarkInk : Color.pbSub)
+                }
             }
-            .padding(.horizontal, 12).frame(height: 38)
-            .foregroundStyle(on ? Color.pbDarkInk : Color.pbSub)
-            .background { if on { Capsule().fill(Color.pbDark).matchedGeometryEffect(id: "pill", in: glide) } }
-            .contentShape(Capsule())
+            .padding(.horizontal, 10).frame(height: 30)
+            .foregroundStyle(Color.pbText)
+            .background { if on { RoundedRectangle(cornerRadius: 7, style: .continuous).fill(Color.pbSel).matchedGeometryEffect(id: "pill", in: glide) } }
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(on ? .isSelected : [])
     }
 
+    private func label(_ t: String) -> some View {
+        Text(t.uppercased()).font(.system(size: 10, weight: .semibold)).tracking(0.6).foregroundStyle(Color.pbFaint)
+            .padding(.horizontal, 10).padding(.top, 16).padding(.bottom, 4)
+    }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            HStack(spacing: 12) {
-                Image(systemName: "dot.radiowaves.up.forward").font(.system(size: 16, weight: .semibold)).frame(width: 20)
-                Text("Parity").font(.system(size: 17, weight: .semibold)).tracking(-0.3)
-            }
-            .padding(.horizontal, 12).padding(.top, 16).padding(.bottom, 12)
+        VStack(alignment: .leading, spacing: 1) {
+            Color.clear.frame(height: 40)          // room for the traffic lights and the sidebar button
             row(.home); row(.messages); row(.calls); row(.photos); row(.notifications); row(.clipboard)
-            Text("Tools").font(.system(size: 12)).foregroundStyle(Color.pbFaint).padding(.horizontal, 12).padding(.top, 16).padding(.bottom, 4)
+            label("Tools")
             row(.alarms); row(.files); row(.automations)
             Spacer(minLength: 8)
             row(.settings)
-            PhoneCard(model: model, glide: glide).padding(.top, 8)
+            Divider().overlay(Color.pbHair).padding(.vertical, 8)
+            PhoneCard(model: model, glide: glide)
         }
-        .padding(.horizontal, 12).padding(.top, 4).padding(.bottom, 12)
+        .padding(.horizontal, 10).padding(.bottom, 12)
         .frame(maxHeight: .infinity, alignment: .top)
-        .raised(30)
+        .background(Color.pbBot.opacity(0.6).ignoresSafeArea())
+        .overlay(alignment: .trailing) { Rectangle().fill(Color.pbHair).frame(width: 0.75).ignoresSafeArea() }
     }
 }
 
-/// The phone at the bottom of the sidebar: status and the Phone page in one button.
+/// The phone at the bottom of the sidebar: status and the Phone page in one row.
 struct PhoneCard: View {
     @ObservedObject var model: AppModel
     var glide: Namespace.ID
@@ -198,14 +206,14 @@ struct PhoneCard: View {
         let on = model.page == .phone
         let level = Double(model.battery ?? 0) / 100
         Button { withAnimation(Sidebar.glideAnimation) { model.page = .phone } } label: {
-            HStack(spacing: 12) {
+            HStack(spacing: 10) {
                 ZStack {
-                    Circle().stroke((on ? Color.pbDarkInk : Color.pbText).opacity(0.14), lineWidth: 3)
-                    if model.connected { Circle().trim(from: 0, to: max(0.03, level)).stroke(model.charging ? Color.good : (level <= 0.2 ? Color.bad : (on ? Color.pbDarkInk : Color.pbText)), style: StrokeStyle(lineWidth: 3, lineCap: .round)).rotationEffect(.degrees(-90)) }
-                    Image(systemName: model.connected ? "iphone.gen3" : "iphone.slash").font(.system(size: 15, weight: .regular))
+                    Circle().stroke(Color.pbText.opacity(0.12), lineWidth: 2.5)
+                    if model.connected { Circle().trim(from: 0, to: max(0.03, level)).stroke(model.charging ? Color.good : (level <= 0.2 ? Color.bad : Color.pbText), style: StrokeStyle(lineWidth: 2.5, lineCap: .round)).rotationEffect(.degrees(-90)) }
+                    Image(systemName: model.connected ? "iphone.gen3" : "iphone.slash").font(.system(size: 12, weight: .regular))
                 }
-                .frame(width: 36, height: 36)
-                VStack(alignment: .leading, spacing: 2) {
+                .frame(width: 30, height: 30)
+                VStack(alignment: .leading, spacing: 1) {
                     Text(model.paired || model.connected ? (model.phoneName.isEmpty ? "Your phone" : model.phoneName) : "No phone")
                         .font(.system(size: 13, weight: .semibold)).lineLimit(1)
                     HStack(spacing: 5) {
@@ -215,17 +223,14 @@ struct PhoneCard: View {
                             Text("· \(b)%").lineLimit(1).fixedSize()
                             if model.charging { Image(systemName: "bolt.fill").font(.system(size: 8)).foregroundStyle(Color.good) }
                         }
-                    }.font(.system(size: 12)).opacity(0.75)
+                    }.font(.system(size: 11)).foregroundStyle(Color.pbSub)
                 }
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, 12).frame(height: 62)
-            .foregroundStyle(on ? Color.pbDarkInk : Color.pbText)
-            .background {
-                if on { Capsule().fill(Color.pbDark).matchedGeometryEffect(id: "pill", in: glide) }
-                else { Capsule().fill(Color.pbWell).overlay(Capsule().strokeBorder(Color.pbHair, lineWidth: 0.75)) }
-            }
-            .contentShape(Capsule())
+            .padding(.horizontal, 10).frame(height: 46)
+            .foregroundStyle(Color.pbText)
+            .background { if on { RoundedRectangle(cornerRadius: 7, style: .continuous).fill(Color.pbSel).matchedGeometryEffect(id: "pill", in: glide) } }
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text("\(model.phoneName), \(model.connected ? "connected" : "offline"). Open phone page"))
